@@ -18,9 +18,12 @@ export async function POST(request: Request) {
 
     let profile: { id: string; email: string | null; name: string | null; role: string } | null = null;
     try {
-      const result = await getSupabaseAdmin().from("profiles").select("id,email,name,role").eq("id", data.user.id).maybeSingle();
+      const result = await getSupabaseAdmin().from("profiles").select("id,email,name,role,is_active").eq("id", data.user.id).maybeSingle();
       if (result.error) console.error("Profile lookup after sign-in failed:", result.error.message);
-      else profile = result.data;
+      else if (result.data?.is_active === false) {
+        await supabase.auth.signOut();
+        return NextResponse.json({ error: "This account is inactive. Contact support." }, { status: 403 });
+      } else profile = result.data;
     } catch (error) { console.error("Profile service unavailable after sign-in:", error); }
 
     return NextResponse.json({ success: true, user: { id: data.user.id, email: profile?.email ?? data.user.email ?? "", name: profile?.name ?? data.user.user_metadata?.full_name ?? "", role: profile?.role ?? "CUSTOMER" } }, { headers: { "Cache-Control": "no-store" } });
