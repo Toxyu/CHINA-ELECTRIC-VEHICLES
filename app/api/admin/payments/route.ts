@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser, hasRole } from "@/lib/auth";
 
-export async function GET() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (profile?.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { data, error } = await supabase.from("enquiries").select("id, name, email, message, status, created_at").order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: "Unable to load records." }, { status: 500 });
-  return NextResponse.json({ payments: data ?? [] });
+const roles = ["ADMIN", "SUPER_ADMIN", "FINANCE_OFFICER"];
+
+async function unavailable() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!hasRole(user.role, roles)) return NextResponse.json({ error: "Finance access required." }, { status: 403 });
+  return NextResponse.json({ error: "Payment ledger is not configured. No payment has been recorded or verified." }, { status: 503 });
 }
+
+export async function GET() { return unavailable(); }
+export async function POST() { return unavailable(); }
+export async function PATCH() { return unavailable(); }
