@@ -13,7 +13,13 @@ export async function GET() {
       .select("id,email,name,phone,role,is_active,email_verified_at,created_at")
       .order("created_at", { ascending: false });
     if (error) throw error;
-    return NextResponse.json({ customers: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({
+      customers: (data ?? []).map((item) => ({
+        id: item.id, email: item.email, name: item.name, phone: item.phone,
+        role: item.role, isActive: item.is_active, emailVerifiedAt: item.email_verified_at,
+        createdAt: item.created_at,
+      })),
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Customer list failed:", error);
     return NextResponse.json({ error: "Unable to load customers." }, { status: 503 });
