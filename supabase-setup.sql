@@ -145,3 +145,10 @@ begin
       foreign key (supplier_id) references public.suppliers(id) on delete set null;
   end if;
 end $$;
+
+
+alter table public.enquiries add column if not exists city_or_port text;
+alter table public.enquiries add column if not exists quantity integer not null default 1 check (quantity between 1 and 100);
+alter table public.enquiries add column if not exists vehicle_id uuid references public.cars(id) on delete set null;
+alter table public.enquiries alter column status set default 'RECEIVED';
+create index if not exists enquiries_user_created_idx on public.enquiries(user_id, created_at desc);
