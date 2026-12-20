@@ -1,5 +1,3 @@
-import type { VehicleSchema } from "@/lib/vehicle-types";
-
 type DbCar = Record<string, any>;
 
 export function mapCar(row: DbCar, includePrivate = false) {
