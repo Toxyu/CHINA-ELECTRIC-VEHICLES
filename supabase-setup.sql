@@ -152,3 +152,8 @@ alter table public.enquiries add column if not exists quantity integer not null 
 alter table public.enquiries add column if not exists vehicle_id uuid references public.cars(id) on delete set null;
 alter table public.enquiries alter column status set default 'RECEIVED';
 create index if not exists enquiries_user_created_idx on public.enquiries(user_id, created_at desc);
+
+
+-- Forms write through authenticated server routes only; block direct anonymous table inserts.
+drop policy if exists enquiries_public_insert on public.enquiries;
+drop policy if exists messages_public_insert on public.messages;
