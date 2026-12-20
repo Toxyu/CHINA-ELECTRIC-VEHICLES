@@ -11,9 +11,6 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ev_china_global?schema=public
-      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/ev_china_global?schema=public
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,11 +21,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
       - name: Lint
         run: npm run lint
       - name: Test
         run: npm test
-      - name: Validate database schema
-        run: npm run build
-      - name: Build
+      - name: Production build
         run: npm run build
