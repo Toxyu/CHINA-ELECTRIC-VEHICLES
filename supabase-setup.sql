@@ -7,7 +7,6 @@ alter table public.profiles enable row level security; alter table public.cars e
 drop policy if exists cars_public_read on public.cars; create policy cars_public_read on public.cars for select using (is_active = true or exists (select 1 from public.profiles p where p.id=auth.uid() and p.role in ('ADMIN','STAFF')));
 drop policy if exists enquiries_public_insert on public.enquiries; create policy enquiries_public_insert on public.enquiries for insert with check (true);
 drop policy if exists messages_public_insert on public.messages; create policy messages_public_insert on public.messages for insert with check (true);
-insert into public.cars (make,model,year,price_kes,price_usd,range_km,battery_kwh,availability,location,specs) select * from (values ('BYD','Dolphin',2025,2100000,14500,405,60.4,'In Stock','Nairobi','{"drive":"FWD","charging":"DC fast charge"}'::jsonb),('BYD','Atto 3',2025,2500000,17200,480,60.5,'In Transit','Mombasa','{"drive":"FWD","charging":"DC fast charge"}'::jsonb),('Neta','V',2025,1800000,12400,401,40.7,'Pre-Order','Nairobi','{"drive":"FWD","charging":"AC/DC"}'::jsonb)) v(make,model,year,price_kes,price_usd,range_km,battery_kwh,availability,location,specs) where not exists (select 1 from public.cars);
 insert into storage.buckets (id,name,public) values ('car-photos','car-photos',true) on conflict (id) do nothing;
 
 
@@ -84,3 +83,37 @@ drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile
   after insert on auth.users
   for each row execute function public.handle_new_customer_profile();
+
+
+-- Real vehicle catalogue fields. Existing sample/demo stock is not inserted by this setup.
+alter table public.cars alter column price_kes drop not null;
+alter table public.cars add column if not exists stock_reference text;
+alter table public.cars add column if not exists trim text;
+alter table public.cars add column if not exists condition text not null default 'NEW' check (condition in ('NEW','USED'));
+alter table public.cars add column if not exists mileage_km integer not null default 0;
+alter table public.cars add column if not exists charging_spec text;
+alter table public.cars add column if not exists drive_configuration text;
+alter table public.cars add column if not exists transmission text;
+alter table public.cars add column if not exists exterior_colour text;
+alter table public.cars add column if not exists interior_colour text;
+alter table public.cars add column if not exists vin text;
+alter table public.cars add column if not exists description text not null default '';
+alter table public.cars add column if not exists body_type text not null default 'SUV';
+alter table public.cars add column if not exists currency text not null default 'USD';
+alter table public.cars add column if not exists export_price numeric;
+alter table public.cars add column if not exists is_verified boolean not null default false;
+alter table public.cars add column if not exists verified_at timestamptz;
+alter table public.cars add column if not exists images jsonb not null default '[]'::jsonb;
+create unique index if not exists cars_stock_reference_unique on public.cars(stock_reference) where stock_reference is not null;
+
+drop policy if exists cars_public_read on public.cars;
+create policy cars_public_read on public.cars for select
+  using (
+    (is_active = true and is_verified = true and availability = 'AVAILABLE')
+    or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid()
+        and p.role in ('ADMIN','SUPER_ADMIN','STAFF','INVENTORY_MANAGER','SALES_MANAGER')
+        and p.is_active = true
+    )
+  );
