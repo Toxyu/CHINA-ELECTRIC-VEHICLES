@@ -8,16 +8,16 @@ export const dynamic = "force-dynamic";
 const sections = ["dashboard", "vehicles", "customers", "suppliers", "quotations", "discounts", "orders", "payments", "shipments", "settings"] as const;
 type AdminSection = (typeof sections)[number];
 const sectionRoles: Record<AdminSection, string[]> = {
-  dashboard: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
-  vehicles: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
-  customers: ["SUPER_ADMIN", "SALES_MANAGER"],
-  suppliers: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
-  quotations: ["SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
-  discounts: ["SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
-  orders: ["SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
-  payments: ["SUPER_ADMIN", "FINANCE_OFFICER"],
-  shipments: ["SUPER_ADMIN", "LOGISTICS_MANAGER"],
-  settings: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
+  dashboard: ["ADMIN", "SUPER_ADMIN", "STAFF", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
+  vehicles: ["ADMIN", "SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
+  customers: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER"],
+  suppliers: ["ADMIN", "SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
+  quotations: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
+  discounts: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
+  orders: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
+  payments: ["ADMIN", "SUPER_ADMIN", "FINANCE_OFFICER"],
+  shipments: ["ADMIN", "SUPER_ADMIN", "LOGISTICS_MANAGER"],
+  settings: ["ADMIN", "SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
 };
 
 export default async function AdminSectionPage({ params }: { params: Promise<{ section: string }> }) {
