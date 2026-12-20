@@ -84,7 +84,10 @@ export function AdminWorkspace({ section, user }: { section: Section; user: { na
     setError("");
     try {
       if (section === "dashboard") setData(await requestJson("/api/admin/dashboard"));
-      if (section === "vehicles") setData(await requestJson("/api/admin/vehicles"));
+      if (section === "vehicles") {
+        const [vehicleData, supplierData] = await Promise.all([requestJson("/api/admin/vehicles"), requestJson("/api/admin/suppliers")]);
+        setData({ ...vehicleData, ...supplierData });
+      }
       if (section === "customers") setData(await requestJson("/api/admin/customers"));
       if (section === "suppliers") setData(await requestJson("/api/admin/suppliers"));
       if (section === "quotations") {
@@ -194,7 +197,7 @@ export function AdminWorkspace({ section, user }: { section: Section; user: { na
             ["driveConfiguration", "Drive configuration"], ["transmission", "Transmission"], ["exteriorColour", "Exterior colour"],
             ["interiorColour", "Interior colour"], ["vin", "VIN (staff-only)"], ["bodyType", "Body type"], ["exportPrice", "Verified export price"],
           ] as const).map(([field, label]) => <label key={field}>{label}<input required={["stockReference", "manufacturer", "model", "year", "bodyType", "exportPrice"].includes(field)} value={vehicle[field]} onChange={(event) => setVehicle({ ...vehicle, [field]: event.target.value })}/></label>)}
-          <label>Currency<select value={vehicle.currency} onChange={(event) => setVehicle({ ...vehicle, currency: event.target.value })}>{["USD", "EUR", "GBP", "KES", "TZS", "UGX", "RWF", "AED", "CNY"].map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label>Currency<select value={vehicle.currency} onChange={(event) => setVehicle({ ...vehicle, currency: event.target.value })}>{["USD", "KES"].map((item) => <option key={item}>{item}</option>)}</select></label>
           <label>Condition<select value={vehicle.condition} onChange={(event) => setVehicle({ ...vehicle, condition: event.target.value })}><option value="NEW">New</option><option value="USED">Used</option></select></label>
           <label>Availability<select value={vehicle.availability} onChange={(event) => setVehicle({ ...vehicle, availability: event.target.value })}>{["PENDING_VERIFICATION", "AVAILABLE", "RESERVED", "SOLD", "ARCHIVED"].map((item) => <option key={item}>{item}</option>)}</select></label>
           <label>Supplier<select value={vehicle.supplierId} onChange={(event) => setVehicle({ ...vehicle, supplierId: event.target.value })}><option value="">Not assigned</option>{suppliers.map((item) => <option key={text(item.id)} value={text(item.id)}>{text(item.name)}</option>)}</select></label>
