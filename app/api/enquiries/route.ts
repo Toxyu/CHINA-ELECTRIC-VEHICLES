@@ -33,9 +33,10 @@ export async function POST(request: Request) {
 
   try {
     const { name, email, country, vehicle, budget, notes } = parsed.data;
+    const customer = await getCurrentUser();
     const { data, error } = await getSupabaseAdmin()
       .from("enquiries")
-      .insert({ name, email, country, vehicle, budget: budget || null, notes: notes || null })
+      .insert({ name, email, country, vehicle, budget: budget || null, notes: notes || null, user_id: customer?.id ?? null })
       .select("id, created_at")
       .single();
 
