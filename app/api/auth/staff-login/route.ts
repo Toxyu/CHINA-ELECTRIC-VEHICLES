@@ -15,8 +15,8 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
     if (error || !data.user) return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
-    const { data: profile, error: profileError } = await getSupabaseAdmin().from("profiles").select("id,email,name,role").eq("id", data.user.id).maybeSingle();
-    if (profileError || !profile || !isStaff(profile.role)) {
+    const { data: profile, error: profileError } = await getSupabaseAdmin().from("profiles").select("id,email,name,role,is_active").eq("id", data.user.id).maybeSingle();
+    if (profileError || !profile || profile.is_active === false || !isStaff(profile.role)) {
       await supabase.auth.signOut();
       return NextResponse.json({ error: "Staff access is not enabled for this account." }, { status: profileError ? 503 : 403 });
     }
