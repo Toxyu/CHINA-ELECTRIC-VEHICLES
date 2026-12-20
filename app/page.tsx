@@ -24,6 +24,7 @@ const sourcingProcess = [
 export default function Home() {
   const vehicles: FeaturedVehicle[] = [];
   const [enquiryStatus, setEnquiryStatus] = useState("");
+  const [enquiryBusy, setEnquiryBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<{role:"user"|"assistant"; content:string}[]>([
@@ -36,20 +37,30 @@ export default function Home() {
   const configuredWhatsApp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || "";
   const whatsapp = /^\d{8,15}$/.test(configuredWhatsApp) ? configuredWhatsApp : "";
   const sendEnquiry = async () => {
+    if (enquiryBusy) return;
     setEnquiryStatus("");
+    setEnquiryBusy(true);
     try {
       const response = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, vehicleBrief: form.vehicle, vehicleId: form.vehicleId || undefined, quantity: 1 }),
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          country: form.country,
+          vehicle: form.vehicle,
+          budget: form.budget,
+          notes: form.notes,
+        }),
       });
-      const text = await response.text();
-      const data = text ? JSON.parse(text) : {};
-      if (!response.ok) throw new Error(data.error || "Your enquiry could not be saved.");
-      setEnquiryStatus("Enquiry received. Our team will verify availability and pricing before responding.");
+      const data = await response.json().catch(() => ({})) as { error?: string; message?: string };
+      if (!response.ok) throw new Error(data.error || "Your enquiry could not be saved. Please try again.");
+      setEnquiryStatus(data.message || "Your enquiry has been received.");
       setForm({name:"",email:"",country:"",vehicle:"",vehicleId:"",budget:"",notes:""});
     } catch (error) {
-      setEnquiryStatus(error instanceof Error ? error.message : "Your enquiry could not be saved.");
+      setEnquiryStatus(error instanceof Error ? error.message : "Your enquiry could not be saved. Please try again.");
+    } finally {
+      setEnquiryBusy(false);
     }
   };
 
@@ -137,7 +148,7 @@ export default function Home() {
           <div className="form-row"><label>Destination country<input required value={form.country} onChange={e=>setForm({...form,country:e.target.value})} placeholder="e.g. Kenya"/></label><label>Vehicle of interest<input required value={form.vehicle} onChange={e=>setForm({...form,vehicle:e.target.value})} placeholder="Make / model / type"/></label></div>
           <label>Estimated budget<input value={form.budget} onChange={e=>setForm({...form,budget:e.target.value})} placeholder="Currency and amount"/></label>
           <label>What should we know?<textarea value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="New or used, preferred range, quantity, timeline..." rows={3}/></label>
-          <button className="button button-dark form-submit" type="submit">Submit sourcing enquiry <ArrowUpRight size={18}/></button>          <small className="form-hint" role="status">{enquiryStatus || "We will use these details only to follow up on your enquiry."}</small>{whatsapp && <a className="form-hint" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">Prefer WhatsApp? Start a conversation.</a>}
+          <button className="button button-dark form-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? "Sending enquiry…" : "Submit sourcing enquiry"} {!enquiryBusy && <ArrowUpRight size={18}/>}</button>          <small className="form-hint" role="status" aria-live="polite">{enquiryStatus || "We will use these details only to follow up on your enquiry."}</small>{whatsapp && <a className="form-hint" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">Prefer WhatsApp? Start a conversation.</a>}
         </form>
       </div>
     </section>
