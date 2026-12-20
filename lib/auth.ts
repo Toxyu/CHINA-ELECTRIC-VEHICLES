@@ -7,11 +7,12 @@ export async function getCurrentUser() {
     const supabase = await createClient();
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user) return null;
-    let profile: { email: string | null; name: string | null; phone: string | null; role: string } | null = null;
+    let profile: { email: string | null; name: string | null; phone: string | null; is_active?: boolean; role: string } | null = null;
     try {
       const { data, error: profileError } = await getSupabaseAdmin()
-        .from("profiles").select("email,name,phone,role").eq("id", user.id).maybeSingle();
+        .from("profiles").select("email,name,phone,role,is_active").eq("id", user.id).maybeSingle();
       if (profileError) console.error("Profile lookup failed:", profileError.message);
+      else if (data?.is_active === false) return null;
       else profile = data;
     } catch (profileError) { console.error("Profile service unavailable:", profileError); }
     return {
