@@ -88,6 +88,7 @@ create trigger on_auth_user_created_profile
 -- Real vehicle catalogue fields. Existing sample/demo stock is not inserted by this setup.
 alter table public.cars alter column price_kes drop not null;
 alter table public.cars add column if not exists stock_reference text;
+alter table public.cars add column if not exists supplier_id uuid;
 alter table public.cars add column if not exists trim text;
 alter table public.cars add column if not exists condition text not null default 'NEW' check (condition in ('NEW','USED'));
 alter table public.cars add column if not exists mileage_km integer not null default 0;
