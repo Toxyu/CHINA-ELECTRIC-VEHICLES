@@ -44,9 +44,9 @@ export const vehicleSchema = z.object({
   vin: z.string().trim().max(80).optional(),
   description: trimmed(4_000),
   bodyType: trimmed(60),
-  currency: z.string().regex(/^[A-Za-z]{3}$/).transform((value) => value.toUpperCase()),
+  currency: z.enum(["USD", "KES"]),
   exportPrice: z.number().positive().max(100_000_000),
-  supplierId: z.string().cuid().optional(),
+  supplierId: z.string().uuid().optional(),
   availability: z.enum(["PENDING_VERIFICATION", "AVAILABLE", "RESERVED", "SOLD", "ARCHIVED"]).default("PENDING_VERIFICATION"),
   verified: z.boolean().default(false),
   images: z.array(z.object({
