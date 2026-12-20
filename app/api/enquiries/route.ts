@@ -1,19 +1,75 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentUser, isStaff } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
+const enquiryPayload = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  country: z.string().trim().min(1).max(100),
+  vehicle: z.string().trim().min(1).max(240),
+  budget: z.string().trim().max(80).optional().default(""),
+  notes: z.string().trim().max(2000).optional().default(""),
+});
+
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const supabaseAdmin = getSupabaseAdmin();
-    const body = await request.json();
-    const required = ["name", "email", "country", "vehicle"];
-    if (required.some((key) => typeof body[key] !== "string" || !body[key].trim())) return NextResponse.json({ error: "Please complete the required fields." }, { status: 400 });
-    const { data, error } = await supabaseAdmin.from("enquiries").insert({ name: body.name.trim(), email: body.email.trim().toLowerCase(), country: body.country.trim(), vehicle: body.vehicle.trim(), budget: body.budget?.trim() || null, notes: body.notes?.trim() || null }).select("id").single();
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ success: true, enquiry: data, message: "Thank you! Sent to chinaevp.org@gmail.com. We will reply in 24h." }, { status: 201 });
-  } catch { return NextResponse.json({ error: "Your enquiry could not be saved." }, { status: 500 }); }
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Please submit a valid enquiry." }, { status: 400 });
+  }
+
+  // Accept the current UI field (vehicleBrief) and the database field (vehicle).
+  const input = typeof body === "object" && body !== null
+    ? { ...body, vehicle: "vehicle" in body ? body.vehicle : "vehicleBrief" in body ? body.vehicleBrief : undefined }
+    : body;
+  const parsed = enquiryPayload.safeParse(input);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Check your name, email, destination country and vehicle details, then try again." }, { status: 400 });
+  }
+
+  try {
+    const { name, email, country, vehicle, budget, notes } = parsed.data;
+    const { data, error } = await getSupabaseAdmin()
+      .from("enquiries")
+      .insert({ name, email, country, vehicle, budget: budget || null, notes: notes || null })
+      .select("id, created_at")
+      .single();
+
+    if (error) {
+      console.error("Enquiry insert failed:", error);
+      return NextResponse.json({ error: "We couldn't save your enquiry right now. Please try again shortly." }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      success: true,
+      enquiry: data,
+      message: "Your enquiry has been received. Our team will follow up using the email address you provided.",
+    }, { status: 201 });
+  } catch (error) {
+    console.error("Enquiry submission failed:", error);
+    return NextResponse.json({ error: "Enquiry service is temporarily unavailable. Please try again shortly." }, { status: 503 });
+  }
 }
 
 export async function GET() {
-  try { const supabaseAdmin = getSupabaseAdmin(); const { data, error } = await supabaseAdmin.from("enquiries").select("*").order("created_at", { ascending: false }); if (error) return NextResponse.json({ error: error.message }, { status: 500 }); return NextResponse.json({ enquiries: data ?? [] }); }
-  catch { return NextResponse.json({ error: "Unable to load enquiries." }, { status: 500 }); }
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!isStaff(user.role)) return NextResponse.json({ error: "You do not have permission to view enquiries." }, { status: 403 });
+
+  try {
+    const { data, error } = await getSupabaseAdmin()
+      .from("enquiries")
+      .select("id, name, email, country, vehicle, budget, notes, status, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Enquiry list failed:", error);
+      return NextResponse.json({ error: "Unable to load enquiries." }, { status: 500 });
+    }
+    return NextResponse.json({ enquiries: data ?? [] });
+  } catch {
+    return NextResponse.json({ error: "Unable to load enquiries." }, { status: 503 });
+  }
 }
