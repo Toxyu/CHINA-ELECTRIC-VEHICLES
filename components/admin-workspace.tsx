@@ -16,16 +16,16 @@ const navigation: { id: Section; label: string }[] = [
   { id: "settings", label: "Settings & roles" },
 ];
 const sectionRoles: Record<Section, string[]> = {
-  dashboard: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
-  vehicles: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
-  customers: ["SUPER_ADMIN", "SALES_MANAGER"],
-  suppliers: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
-  quotations: ["SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
-  discounts: ["SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
-  orders: ["SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
-  payments: ["SUPER_ADMIN", "FINANCE_OFFICER"],
-  shipments: ["SUPER_ADMIN", "LOGISTICS_MANAGER"],
-  settings: ["SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
+  dashboard: ["ADMIN", "SUPER_ADMIN", "STAFF", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
+  vehicles: ["ADMIN", "SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
+  customers: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER"],
+  suppliers: ["ADMIN", "SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER"],
+  quotations: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
+  discounts: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER"],
+  orders: ["ADMIN", "SUPER_ADMIN", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
+  payments: ["ADMIN", "SUPER_ADMIN", "FINANCE_OFFICER"],
+  shipments: ["ADMIN", "SUPER_ADMIN", "LOGISTICS_MANAGER"],
+  settings: ["ADMIN", "SUPER_ADMIN", "INVENTORY_MANAGER", "SALES_MANAGER", "FINANCE_OFFICER", "LOGISTICS_MANAGER"],
 };
 
 const emptyVehicle = {
@@ -292,7 +292,7 @@ export function AdminWorkspace({ section, user }: { section: Section; user: { na
         </div><p className="form-hint">Do not enter card numbers or payment credentials. This records a customer payment made outside the platform; it does not initiate or confirm a payment.</p><button className="button button-dark" disabled={busy}>Record pending payment</button></form><h2>Payment records</h2><div className="admin-table">{payments.map((row) => <div className="admin-row" key={text(row.id)}><b>{text(nested(row, "order").number)} · {text(row.currency)} {text(row.amount)}</b><span>{text(row.paymentMethod)} · reference {text(row.paymentReference)} · {text(row.status)}</span><small>{text(nested(nested(row, "order"), "customer").name)} · {text(nested(row, "verifiedBy").name) === "—" ? "not verified" : `verified by ${text(nested(row, "verifiedBy").name)}`}</small>{row.status === "PENDING" && <div className="admin-actions"><button onClick={() => void act("/api/admin/payments", "PATCH", { id: row.id, status: "VERIFIED" }, "Payment verified.")}>Verify</button><button onClick={() => void act("/api/admin/payments", "PATCH", { id: row.id, status: "FAILED" }, "Payment marked failed.")}>Mark failed</button></div>}</div>)}</div></>}
 
         {section === "settings" && <><h2>Role permissions</h2><div className="admin-table">{[
-          ["SUPER_ADMIN", "Full access, role overrides, approvals, inventory, sales, finance and logistics."],
+          ["ADMIN", "SUPER_ADMIN", "Full access, role overrides, approvals, inventory, sales, finance and logistics."],
           ["INVENTORY_MANAGER", "Create/edit/archive vehicle listings and manage supplier records."],
           ["SALES_MANAGER", "View customers/enquiries; prepare quotations; create discount campaigns pending approval."],
           ["FINANCE_OFFICER", "View quotations, issue invoices, record verified payments and review revenue."],
