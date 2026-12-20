@@ -118,3 +118,30 @@ create policy cars_public_read on public.cars for select
         and p.is_active = true
     )
   );
+
+
+-- Supplier directory used by inventory and staff operations.
+create table if not exists public.suppliers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  country text not null default 'China',
+  contact_name text,
+  email text,
+  phone text,
+  notes text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.suppliers enable row level security;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'cars_supplier_id_fkey'
+      and conrelid = 'public.cars'::regclass
+  ) then
+    alter table public.cars add constraint cars_supplier_id_fkey
+      foreign key (supplier_id) references public.suppliers(id) on delete set null;
+  end if;
+end $$;
