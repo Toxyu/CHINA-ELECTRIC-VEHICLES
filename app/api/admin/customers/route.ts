@@ -1,19 +1,23 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-
-async function adminClient() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { supabase, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (profile?.role !== "ADMIN") return { supabase, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
-  return { supabase, user, response: null };
-}
+import { getCurrentUser, isAdmin } from "@/lib/auth";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export async function GET() {
-  const { supabase, response } = await adminClient();
-  if (response) return response;
-  const { data, error } = await supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: "Unable to load customers." }, { status: 500 });
-  return NextResponse.json({ customers: data ?? [] });
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!isAdmin(user.role)) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+  try {
+    const { data, error } = await getSupabaseAdmin()
+      .from("profiles")
+      .select("id,email,name,role,created_at")
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("Customer list failed:", error.message);
+      return NextResponse.json({ error: "Unable to load customers." }, { status: 500 });
+    }
+    return NextResponse.json({ customers: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("Customer list service unavailable:", error);
+    return NextResponse.json({ error: "Customer service is temporarily unavailable." }, { status: 503 });
+  }
 }
