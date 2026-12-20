@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Search, Zap } from "lucide-react";
 
@@ -27,14 +27,7 @@ type SearchResults = {
   bodyTypes: string[];
 };
 
-const STATIC_SEARCH_RESULTS: SearchResults = {
-  vehicles: [],
-  total: 0,
-  page: 1,
-  pages: 1,
-  manufacturers: ["BYD", "NIO", "Xiaomi", "Zeekr"],
-  bodyTypes: ["Sedan", "SUV", "Hatchback"],
-};
+
 
 export default function Inventory() {
   const [query, setQuery] = useState("");
@@ -49,9 +42,46 @@ export default function Inventory() {
   const [minRange, setMinRange] = useState("");
   const [maxRange, setMaxRange] = useState("");
   const [page, setPage] = useState(1);
-  const result = STATIC_SEARCH_RESULTS;
-  const loading = false;
-  const error = "";
+  const [result, setResult] = useState<SearchResults | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      setError("");
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: "12",
+        sort,
+      });
+      if (query.trim()) params.set("q", query.trim());
+      if (manufacturer) params.set("make", manufacturer);
+      if (bodyType) params.set("bodyType", bodyType);
+      if (condition) params.set("condition", condition);
+      if (minPrice) params.set("minPrice", minPrice);
+      if (maxPrice) params.set("maxPrice", maxPrice);
+      if (minYear) params.set("minYear", minYear);
+      if (maxYear) params.set("maxYear", maxYear);
+      if (minRange) params.set("minRange", minRange);
+      if (maxRange) params.set("maxRange", maxRange);
+      try {
+        const response = await fetch(`/api/vehicles?${params.toString()}`, { signal: controller.signal, cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Inventory could not be loaded.");
+        setResult(data as SearchResults);
+      } catch (reason) {
+        if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Inventory could not be loaded.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, manufacturer, bodyType, condition, sort, minPrice, maxPrice, minYear, maxYear, minRange, maxRange, page]);
   const money = (currency: string, value: string) => new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(value));
 
   return <main className="catalog-page">
