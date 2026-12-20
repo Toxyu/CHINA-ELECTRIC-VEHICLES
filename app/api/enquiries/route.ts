@@ -7,7 +7,10 @@ const enquiryPayload = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   country: z.string().trim().min(1).max(100),
+  cityOrPort: z.string().trim().max(120).optional().default(""),
   vehicle: z.string().trim().min(1).max(240),
+  vehicleId: z.string().uuid().optional(), 
+  quantity: z.number().int().min(1).max(100).optional().default(1),
   budget: z.string().trim().max(80).optional().default(""),
   notes: z.string().trim().max(2000).optional().default(""),
 });
@@ -32,11 +35,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { name, email, country, vehicle, budget, notes } = parsed.data;
+    const { name, email, country, cityOrPort, vehicle, vehicleId, quantity, budget, notes } = parsed.data;
     const customer = await getCurrentUser();
     const { data, error } = await getSupabaseAdmin()
       .from("enquiries")
-      .insert({ name, email, country, vehicle, budget: budget || null, notes: notes || null, user_id: customer?.id ?? null })
+      .insert({ name, email, country, city_or_port: cityOrPort || null, vehicle, vehicle_id: vehicleId ?? null, quantity, budget: budget || null, notes: notes || null, status: "RECEIVED", user_id: customer?.id ?? null })
       .select("id, created_at")
       .single();
 
