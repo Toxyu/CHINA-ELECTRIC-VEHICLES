@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       requiresEmailConfirmation: !data.session,
-      message: data.session ? "Your account is ready. You can now sign in." : "Account created. Check your email for the confirmation link before signing in.",
+      message: data.session ? "Your account is ready. You can now sign in." : "If this address can be registered, confirmation instructions will be sent. If you already have an account, sign in or reset your password.",
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Registration request failed:", error);
