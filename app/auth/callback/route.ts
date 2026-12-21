@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: string | null, origin: string) {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\\u0000-\\u001f\\u007f]/.test(value)) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || Array.from(value).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
     return "/account";
   }
   try {
