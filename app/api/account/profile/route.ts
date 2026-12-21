@@ -19,9 +19,9 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Enter a valid name and phone number." }, { status: 400 });
   try {
     const { data, error } = await getSupabaseAdmin().from("profiles")
-      .update({ name: parsed.data.name, phone: parsed.data.phone })
+      .update({ full_name: parsed.data.name, phone: parsed.data.phone })
       .eq("id", user.id)
-      .select("id,name,email,phone")
+      .select("id,name:full_name,email,phone")
       .single();
     if (error || !data) {
       console.error("Profile update failed:", error?.message);
