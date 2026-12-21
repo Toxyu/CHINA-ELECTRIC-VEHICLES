@@ -20,7 +20,7 @@ export const enquirySchema = z.object({
   country: trimmed(100),
   cityOrPort: z.string().trim().max(120).optional(),
   vehicleBrief: trimmed(240),
-  vehicleId: z.string().cuid().optional(),
+  vehicleId: z.string().uuid().optional(),
   budget: z.string().trim().max(80).optional(),
   quantity: z.number().int().min(1).max(100).default(1),
   notes: z.string().trim().max(2_000).optional(),
