@@ -5,7 +5,7 @@ type DocumentRecord = {
   tax: number; shipping: number; total: number; amount_paid?: number; status: string;
   valid_until?: string | null; due_date?: string | null; terms?: string; line_items: Array<{ description: string; quantity: number; unit_price: number; total: number }>;
 };
-const money = (value: number, currency: string) => new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
+const money = (value: number, currency: string) => Number(value).toFixed(2) + " " + currency;
 export async function renderCommercialPdf(kind: "quote" | "invoice", record: DocumentRecord, customer: { name: string; email: string }) {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595.28, 841.89]);
