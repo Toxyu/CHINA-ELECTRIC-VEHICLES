@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 type Quote = { id: string; quote_number: string; customer_id: string; currency: string; total: number; status: string; created_at: string };
-const currencies = ["USD","KES","EUR","GBP","CNY","AED"];
+const currencies = ["KES","USD","GBP","EUR","CAD"];
 export default function QuoteDesk() {
   const [quotes,setQuotes] = useState<Quote[]>([]);
   const [customerEmail,setCustomerEmail] = useState("");

@@ -6,7 +6,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 const itemSchema = z.object({ description: z.string().trim().min(1).max(180), quantity: z.number().int().min(1).max(10000), unitPrice: z.number().finite().min(0).max(100000000) });
 const schema = z.object({
   customerId: z.string().uuid().optional(), customerEmail: z.string().email().max(254).transform(v => v.toLowerCase()).optional(), enquiryId: z.string().uuid().optional(),
-  currency: z.string().regex(/^[A-Za-z]{3}$/).transform(v => v.toUpperCase()),
+  currency: z.enum(["KES", "USD", "GBP", "EUR", "CAD"]),
   items: z.array(itemSchema).min(1).max(50), tax: z.number().min(0).max(100000000).default(0),
   shipping: z.number().min(0).max(100000000).default(0), validUntil: z.string().date().optional(),
   terms: z.string().max(3000).default(""), notes: z.string().max(3000).default("")

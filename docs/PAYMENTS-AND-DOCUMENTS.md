@@ -26,7 +26,7 @@
 5. Enable the payment methods approved for the merchant account (for example cards and M-Pesa where available).
 6. Test in Flutterwave test mode before adding live keys. After approval, deploy the production environment and run an authorized low-value live transaction before announcing payment availability.
 
-The payment API creates a hosted checkout from the server. The customer browser never receives the Flutterwave secret. The webhook checks the `verif-hash` header and independently calls Flutterwave's transaction verification endpoint. Only a successful transaction with the expected reference, currency, exact amount, and provider ID is recorded. Invoice balances are updated through a locked, idempotent database function; browser redirects never mark an invoice paid.
+The quotation currency selector is restricted to KES, USD, GBP, EUR, and CAD, which are supported card currencies for the Kenyan Flutterwave account configuration. M-Pesa is only available for KES; the provider checkout displays only methods enabled and applicable to the selected currency.\n\nThe payment API creates a hosted checkout from the server. The customer browser never receives the Flutterwave secret. The webhook checks the `verif-hash` header and independently calls Flutterwave's transaction verification endpoint. Only a successful transaction with the expected reference, currency, exact amount, and provider ID is recorded. Invoice balances are updated through a locked, idempotent database function; browser redirects never mark an invoice paid.
 
 ## Environment variables
 
