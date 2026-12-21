@@ -34,8 +34,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Check your name, email, destination country and vehicle details, then try again." }, { status: 400 });
 
   try {
+    const account = await getCurrentUser();
     const { name, email, phone, country, cityOrPort, vehicle, vehicleId, quantity, budget, notes } = parsed.data;
-    // Match the live table: details are stored in message and catalogue links in car_id.
     const message = [
       "Vehicle: " + vehicle,
       "Destination country: " + country,
@@ -45,7 +45,13 @@ export async function POST(request: Request) {
       notes ? "Additional notes: " + notes : "",
     ].filter(Boolean).join("\n");
     const { data, error } = await getSupabaseAdmin().from("enquiries").insert({
-      name, email, phone: phone || null, message, car_id: vehicleId ?? null, status: "NEW",
+      customer_id: account?.id ?? null,
+      name,
+      email: account?.email || email,
+      phone: account?.phone || phone || null,
+      message,
+      car_id: vehicleId ?? null,
+      status: "NEW",
     }).select("id, created_at").single();
     if (error) {
       console.error("Enquiry insert failed:", error.message);
@@ -64,7 +70,7 @@ export async function GET() {
   if (!isStaff(user.role)) return NextResponse.json({ error: "You do not have permission to view enquiries." }, { status: 403 });
   try {
     const { data, error } = await getSupabaseAdmin().from("enquiries")
-      .select("id, name, email, phone, message, car_id, status, admin_reply, created_at")
+      .select("id, name, email, phone, message, car_id, customer_id, status, admin_reply, created_at")
       .order("created_at", { ascending: false });
     if (error) {
       console.error("Enquiry list failed:", error.message);
