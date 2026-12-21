@@ -18,8 +18,8 @@ export async function GET() {
     return NextResponse.json({
       user: { id: user.id, name: user.name, email: user.email, role: user.role, phone: user.phone },
       enquiries: (enquiriesResult.data ?? []).map(item => ({
-        id: item.id, vehicleBrief: item.message?.split("\n").find(line => line.startsWith("Vehicle: "))?.slice(9) ?? "Vehicle enquiry",
-        country: item.message?.split("\n").find(line => line.startsWith("Destination country: "))?.slice(20) ?? "",
+        id: item.id, vehicleBrief: item.message?.split("\n").find((line: string) => line.startsWith("Vehicle: "))?.slice(9) ?? "Vehicle enquiry",
+        country: item.message?.split("\n").find((line: string) => line.startsWith("Destination country: "))?.slice(20) ?? "",
         status: item.status ?? "NEW", createdAt: item.created_at
       })),
       quotes: (quotesResult.data ?? []).map(item => ({
