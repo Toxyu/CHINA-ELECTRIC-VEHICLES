@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";\nimport Link from "next/link";
 type Quote = { id: string; quote_number: string; customer_id: string; currency: string; total: number; status: string; created_at: string };
 const currencies = ["USD","KES","EUR","GBP","CNY","AED"];
 export default function QuoteDesk() {
@@ -20,7 +20,7 @@ export default function QuoteDesk() {
     if(!response.ok) throw new Error(result.error || "Could not load quotations.");
     setQuotes(result.quotes || []);
   }
-  useEffect(()=>{load().catch(e=>setMessage(e.message));},[]);
+  useEffect(()=>{\n    let active = true;\n    fetch("/api/documents/quotes",{cache:"no-store"})\n      .then(async response=>{const result=await response.json(); if(!response.ok) throw new Error(result.error || "Could not load quotations."); if(active) setQuotes(result.quotes || []);})\n      .catch(e=>{if(active) setMessage(e instanceof Error ? e.message : "Could not load quotations.");});\n    return ()=>{active=false;};\n  },[]);
   async function createQuote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if(busy) return;
     setBusy(true); setMessage("");
@@ -47,7 +47,7 @@ export default function QuoteDesk() {
     } catch(e) { setMessage(e instanceof Error ? e.message : "Invoice failed."); }
     finally { setBusy(false); }
   }
-  return <main className="catalog-page"><header className="catalog-nav"><a className="brand" href="/admin">E.V <b>CHINA</b></a><a className="back-link" href="/account">Customer portal</a></header>
+  return <main className="catalog-page"><header className="catalog-nav"><Link className="brand" href="/admin">E.V <b>CHINA</b></Link><Link className="back-link" href="/account">Customer portal</Link></header>
     <section className="catalog-hero"><div className="section-kicker">SALES & FINANCE</div><h1>Quotation<br/><em>desk.</em></h1><p>Create itemised quotations for registered customers. Customers can review and accept them in their portal; finance can then issue an invoice.</p></section>
     <section className="catalog-body">
       <form className="enquiry-form" onSubmit={e=>void createQuote(e)}>
