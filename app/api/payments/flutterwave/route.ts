@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   if (!["ISSUED","PARTIALLY_PAID","OVERDUE"].includes(invoice.status)) return NextResponse.json({ error: "This invoice cannot accept payment." }, { status: 409 });
   const amount = Math.round((Number(invoice.total) - Number(invoice.amount_paid)) * 100) / 100;
   if (amount <= 0) return NextResponse.json({ error: "Invoice is already settled." }, { status: 409 });
-  const origin = new URL(request.url).origin;
+  const appOrigin = new URL(request.url).origin;
   const txRef = "EVCH-" + randomUUID();
   const { data: payment, error: insertError } = await db.from("payment_transactions").insert({
     invoice_id: invoice.id, customer_id: user.id, provider: "FLUTTERWAVE", tx_ref: txRef,
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         tx_ref: txRef, amount: amount.toFixed(2), currency: invoice.currency,
-        redirect_url: origin + "/api/payments/flutterwave/callback",
+        redirect_url: appOrigin + "/api/payments/flutterwave/callback",
         customer: { email: user.email, name: user.name },
         customizations: { title: "EV CHINA", description: "Invoice " + invoice.invoice_number }
       }), cache: "no-store"
