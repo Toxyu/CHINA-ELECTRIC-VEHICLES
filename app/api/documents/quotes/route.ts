@@ -22,7 +22,9 @@ export async function GET() {
   if (error) return NextResponse.json({ error: "Unable to load quotations." }, { status: 503 });
   return NextResponse.json({ quotes: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
 }
-export async function POST(request: Request) {\n  const origin = request.headers.get("origin");\n  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!isStaff(user.role)) return NextResponse.json({ error: "Sales or finance staff access required." }, { status: 403 });
