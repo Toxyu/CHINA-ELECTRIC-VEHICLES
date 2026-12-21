@@ -13,7 +13,7 @@ export async function renderCommercialPdf(kind: "quote" | "invoice", record: Doc
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const dark = rgb(0.08, 0.12, 0.18);
   const muted = rgb(0.38, 0.42, 0.47);
-  const draw = (text: string, x: number, y: number, size = 10, font = regular, color = dark) => page.drawText(String(text).slice(0, 110), { x, y, size, font, color });
+  const draw = (text: string, x: number, y: number, size = 10, font = regular, color = dark) => {\n    const safe = String(text).normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^\\x20-\\x7E]/g, "?").slice(0, 110);\n    page.drawText(safe, { x, y, size, font, color });\n  };
   const number = kind === "quote" ? record.quote_number : record.invoice_number;
   draw("EV CHINA", 44, 790, 24, bold);
   draw(kind === "quote" ? "QUOTATION" : "COMMERCIAL INVOICE", 44, 752, 18, bold);
