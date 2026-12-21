@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const tx = verified?.data;
   const valid = verifyResponse.ok && verified?.status === "success" && tx?.status === "successful"
     && String(tx.tx_ref) === payment.tx_ref && String(tx.currency).toUpperCase() === payment.currency
-    && Number(tx.amount) >= Number(payment.amount) && Number.isFinite(Number(tx.id));
+    && Number(tx.amount) === Number(payment.amount) && Number.isFinite(Number(tx.id));
   if (!valid) {
     if (tx?.status === "failed" || tx?.status === "cancelled") await db.from("payment_transactions").update({ status: tx.status === "failed" ? "FAILED" : "CANCELLED", provider_payload: verified, updated_at: new Date().toISOString() }).eq("tx_ref", payment.tx_ref).eq("status", "PENDING");
     return NextResponse.json({ received: true, verified: false });
