@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";\nimport Link from "next/link";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 type Quote = { id: string; quote_number: string; customer_id: string; currency: string; total: number; status: string; created_at: string };
 const currencies = ["USD","KES","EUR","GBP","CNY","AED"];
 export default function QuoteDesk() {
@@ -20,7 +21,13 @@ export default function QuoteDesk() {
     if(!response.ok) throw new Error(result.error || "Could not load quotations.");
     setQuotes(result.quotes || []);
   }
-  useEffect(()=>{\n    let active = true;\n    fetch("/api/documents/quotes",{cache:"no-store"})\n      .then(async response=>{const result=await response.json(); if(!response.ok) throw new Error(result.error || "Could not load quotations."); if(active) setQuotes(result.quotes || []);})\n      .catch(e=>{if(active) setMessage(e instanceof Error ? e.message : "Could not load quotations.");});\n    return ()=>{active=false;};\n  },[]);
+  useEffect(()=>{
+    let active = true;
+    fetch("/api/documents/quotes",{cache:"no-store"})
+      .then(async response=>{const result=await response.json(); if(!response.ok) throw new Error(result.error || "Could not load quotations."); if(active) setQuotes(result.quotes || []);})
+      .catch(e=>{if(active) setMessage(e instanceof Error ? e.message : "Could not load quotations.");});
+    return ()=>{active=false;};
+  },[]);
   async function createQuote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if(busy) return;
     setBusy(true); setMessage("");
