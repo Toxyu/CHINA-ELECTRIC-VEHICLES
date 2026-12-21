@@ -20,7 +20,7 @@ export async function GET() {
     const db = getSupabaseAdmin();
     const checks = await Promise.all([
       db.from("cars").select("id").limit(1),
-      db.from("enquiries").select("id").limit(1),
+      db.from("enquiries").select("id,customer_id").limit(1),
       db.from("quotes").select("id").limit(1),
       db.from("invoices").select("id").limit(1),
       db.from("payment_transactions").select("id").limit(1),
