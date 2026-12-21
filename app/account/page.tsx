@@ -10,6 +10,7 @@ type AccountData = {
   quotes: { id: string; number: string; status: string; currency: string; total: string; validUntil: string | null; invoice: { id: string; number: string } | null }[];
   invoices: { id: string; number: string; currency: string; total: number; amountPaid: number; balance: number; status: string; dueDate: string | null }[];
   orders: never[]; savedVehicles: never[]; notifications: never[];
+  degraded?: boolean; unavailableSections?: string[];
 };
 const money = (amount: number, currency: string) => new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
 
@@ -26,13 +27,13 @@ export default function AccountPage() {
   async function refreshAccount() {
     const response = await fetch("/api/account", { cache: "no-store", credentials: "same-origin" });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Sign in to view your account.");
-    setData(result);
+    if (!response.ok) throw new Error(result.error || "Account could not be loaded.");
+    setError(""); setData(result);
   }
   useEffect(() => {
     let active = true;
     fetch("/api/account", { cache: "no-store", credentials: "same-origin" })
-      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Sign in to view your account."); if (active) setData(result); })
+      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Account could not be loaded."); if (active) { setError(""); setData(result); } })
       .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Account data could not be loaded."); });
     return () => { active = false; };
   }, []);
@@ -79,9 +80,10 @@ export default function AccountPage() {
 
   return <main className="catalog-page">
     <header className="catalog-nav"><Link href="/" className="brand"><span className="brand-icon"><Zap/></span><span>E.V <b>CHINA</b><small>GLOBAL MOBILITY</small></span></Link><button className="back-link logout-button" onClick={() => void logout()} disabled={loggingOut}><LogOut size={15}/> Sign out</button></header>
-    {error ? <section className="auth-card"><div className="section-kicker">CUSTOMER PORTAL</div><h1>Account access</h1><p>{error}</p><Link className="button button-dark" href="/login">Sign in</Link><p><Link href="/register">Create an account</Link></p></section>
+    {error ? <section className="auth-card"><div className="section-kicker">CUSTOMER PORTAL</div><h1>We couldn’t load your account</h1><p>{error}</p><button className="button button-dark" onClick={() => { setError(""); void refreshAccount().catch(reason => setError(reason instanceof Error ? reason.message : "Please retry.")); }}>Retry account loading</button><p className="muted">Your session has not been intentionally ended. Sign in again only if your session has expired.</p></section>
     : !data ? <section className="catalog-body">Loading account…</section>
     : <section className="account-page">
+      {data.degraded && <div className="form-hint" role="status" aria-live="polite">Your account is open, but {data.unavailableSections?.join(", ")} could not be loaded. Other services remain available. <button className="back-link" onClick={() => void refreshAccount().catch(reason => setError(reason instanceof Error ? reason.message : "Please retry."))}>Retry</button></div>}
       <div className="account-heading"><div><div className="section-kicker">CUSTOMER PORTAL</div><h1>Hello, <em>{data.user.name}</em></h1><p>{data.user.email}</p></div><Link className="button button-lime" href="/inventory">Browse vehicles</Link></div>
       {actionStatus && <p className="form-hint" role="status" aria-live="polite">{actionStatus}</p>}
       <h2>Enquiry history</h2>
