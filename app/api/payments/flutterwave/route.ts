@@ -4,7 +4,9 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 export const runtime = "nodejs";
-export async function POST(request: Request) {\n  const origin = request.headers.get("origin");\n  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in before paying an invoice." }, { status: 401 });
   const secret = process.env.FLW_SECRET_KEY;
