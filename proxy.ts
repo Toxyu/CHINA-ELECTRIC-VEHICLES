@@ -10,16 +10,15 @@ export async function proxy(request: NextRequest) {
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(cookiesToSet, headers) {
+      setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        // Supabase SSR may supply cache-control headers with refreshed cookies.
-        // Preserve them on the response to prevent session-bearing responses
-        // from being cached by a CDN or shared proxy.
-        if (headers) {
-          Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
-        }
+        // @supabase/ssr 0.7 exposes the one-argument cookie adapter.
+        // Mark refreshed-session responses private so they are never shared-cached.
+        response.headers.set("Cache-Control", "private, no-store, max-age=0");
+        response.headers.set("Pragma", "no-cache");
+        response.headers.set("Expires", "0");
       },
     },
   });
