@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const itemSchema = z.object({ description: z.string().trim().min(1).max(180), quantity: z.number().int().min(1).max(10000), unitPrice: z.number().finite().min(0).max(100000000) });
 const schema = z.object({
-  customerId: z.string().uuid(), enquiryId: z.string().uuid().optional(),
+  customerId: z.string().uuid().optional(), customerEmail: z.string().email().max(254).transform(v => v.toLowerCase()).optional(), enquiryId: z.string().uuid().optional(),
   currency: z.string().regex(/^[A-Za-z]{3}$/).transform(v => v.toUpperCase()),
   items: z.array(itemSchema).min(1).max(50), tax: z.number().min(0).max(100000000).default(0),
   shipping: z.number().min(0).max(100000000).default(0), validUntil: z.string().date().optional(),
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const { data: customer, error: customerError } = await db.from("profiles").select("id").eq("id", input.customerId).maybeSingle();
   if (customerError || !customer) return NextResponse.json({ error: "Customer account was not found." }, { status: 404 });
   const { data, error } = await db.from("quotes").insert({
-    quote_number: quoteNumber, customer_id: input.customerId, enquiry_id: input.enquiryId ?? null,
+    quote_number: quoteNumber, customer_id: customer.id, enquiry_id: input.enquiryId ?? null,
     currency: input.currency, line_items: items, subtotal, tax: input.tax, shipping: input.shipping, total,
     status: "ISSUED", valid_until: input.validUntil ?? null, terms: input.terms, notes: input.notes, created_by: user.id
   }).select("id,quote_number,customer_id,currency,line_items,subtotal,tax,shipping,total,status,valid_until,terms,created_at").single();
