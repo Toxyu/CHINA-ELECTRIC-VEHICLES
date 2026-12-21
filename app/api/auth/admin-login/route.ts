@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
     if (error || !data.user) return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
     const { data: profile, error: profileError } = await getSupabaseAdmin()
-      .from("profiles").select("id,email,name,role,is_active").eq("id", data.user.id).maybeSingle();
+      .from("profiles").select("id,email,name:full_name,role,is_active").eq("id", data.user.id).maybeSingle();
     if (profileError) {
       await supabase.auth.signOut();
       console.error("Staff profile lookup failed:", profileError.message);
