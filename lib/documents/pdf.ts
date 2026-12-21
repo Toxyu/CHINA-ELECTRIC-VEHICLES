@@ -1,19 +1,38 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 type DocumentRecord = {
-  quote_number?: string; invoice_number?: string; currency: string; subtotal: number;
-  tax: number; shipping: number; total: number; amount_paid?: number; status: string;
-  valid_until?: string | null; due_date?: string | null; terms?: string; line_items: Array<{ description: string; quantity: number; unit_price: number; total: number }>;
+  quote_number?: string;
+  invoice_number?: string;
+  currency: string;
+  subtotal: number;
+  tax: number;
+  shipping: number;
+  total: number;
+  amount_paid?: number;
+  status: string;
+  valid_until?: string | null;
+  due_date?: string | null;
+  terms?: string;
+  line_items: Array<{ description: string; quantity: number; unit_price: number; total: number }>;
 };
+
 const money = (value: number, currency: string) => Number(value).toFixed(2) + " " + currency;
-export async function renderCommercialPdf(kind: "quote" | "invoice", record: DocumentRecord, customer: { name: string; email: string }) {
+
+export async function renderCommercialPdf(
+  kind: "quote" | "invoice",
+  record: DocumentRecord,
+  customer: { name: string; email: string }
+) {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595.28, 841.89]);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const dark = rgb(0.08, 0.12, 0.18);
   const muted = rgb(0.38, 0.42, 0.47);
-  const draw = (text: string, x: number, y: number, size = 10, font = regular, color = dark) => {\n    const safe = String(text).normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^\\x20-\\x7E]/g, "?").slice(0, 110);\n    page.drawText(safe, { x, y, size, font, color });\n  };
+  const draw = (text: string, x: number, y: number, size = 10, font = regular, color = dark) => {
+    const safe = String(text).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "?").slice(0, 110);
+    page.drawText(safe, { x, y, size, font, color });
+  };
   const number = kind === "quote" ? record.quote_number : record.invoice_number;
   draw("EV CHINA", 44, 790, 24, bold);
   draw(kind === "quote" ? "QUOTATION" : "COMMERCIAL INVOICE", 44, 752, 18, bold);
@@ -39,10 +58,14 @@ export async function renderCommercialPdf(kind: "quote" | "invoice", record: Doc
   }
   const totalsY = Math.max(y - 14, 110);
   page.drawLine({ start: { x: 350, y: totalsY + 18 }, end: { x: 551, y: totalsY + 18 }, thickness: 0.7, color: muted });
-  draw("Subtotal", 365, totalsY, 9, regular, muted); draw(money(Number(record.subtotal), record.currency), 470, totalsY, 9, bold);
-  draw("Tax", 365, totalsY - 18, 9, regular, muted); draw(money(Number(record.tax), record.currency), 470, totalsY - 18, 9);
-  draw("Shipping", 365, totalsY - 36, 9, regular, muted); draw(money(Number(record.shipping), record.currency), 470, totalsY - 36, 9);
-  draw("TOTAL", 365, totalsY - 62, 11, bold); draw(money(Number(record.total), record.currency), 460, totalsY - 62, 11, bold);
+  draw("Subtotal", 365, totalsY, 9, regular, muted);
+  draw(money(Number(record.subtotal), record.currency), 470, totalsY, 9, bold);
+  draw("Tax", 365, totalsY - 18, 9, regular, muted);
+  draw(money(Number(record.tax), record.currency), 470, totalsY - 18, 9);
+  draw("Shipping", 365, totalsY - 36, 9, regular, muted);
+  draw(money(Number(record.shipping), record.currency), 470, totalsY - 36, 9);
+  draw("TOTAL", 365, totalsY - 62, 11, bold);
+  draw(money(Number(record.total), record.currency), 460, totalsY - 62, 11, bold);
   if (kind === "invoice") {
     draw("Amount paid", 365, totalsY - 84, 9, regular, muted);
     draw(money(Number(record.amount_paid ?? 0), record.currency), 470, totalsY - 84, 9);
