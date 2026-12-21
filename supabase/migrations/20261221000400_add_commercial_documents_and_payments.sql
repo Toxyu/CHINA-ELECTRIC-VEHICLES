@@ -59,6 +59,7 @@ create table if not exists public.payment_transactions (
 
 create index if not exists quotes_customer_created_idx on public.quotes(customer_id, created_at desc);
 create index if not exists invoices_customer_created_idx on public.invoices(customer_id, created_at desc);
+create unique index if not exists invoices_one_per_quote_idx on public.invoices(quote_id) where quote_id is not null;
 create index if not exists payments_invoice_created_idx on public.payment_transactions(invoice_id, created_at desc);
 create index if not exists payments_customer_created_idx on public.payment_transactions(customer_id, created_at desc);
 
