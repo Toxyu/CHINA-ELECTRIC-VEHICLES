@@ -29,7 +29,13 @@ export default function AccountPage() {
     if (!response.ok) throw new Error(result.error || "Sign in to view your account.");
     setData(result);
   }
-  useEffect(() => {\n    let active = true;\n    fetch("/api/account", { cache: "no-store", credentials: "same-origin" })\n      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Sign in to view your account."); if (active) setData(result); })\n      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Account data could not be loaded."); });\n    return () => { active = false; };\n  }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/account", { cache: "no-store", credentials: "same-origin" })
+      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Sign in to view your account."); if (active) setData(result); })
+      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Account data could not be loaded."); });
+    return () => { active = false; };
+  }, []);
 
   async function logout() {
     if (loggingOut) return;
