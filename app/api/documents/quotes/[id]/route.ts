@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCurrentUser, isStaff } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 const schema = z.object({ decision: z.enum(["ACCEPTED","REJECTED"]) });
-export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {\n  const origin = request.headers.get("origin");\n  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { id } = await context.params;
