@@ -2,8 +2,11 @@ type DbCar = Record<string, any>;
 
 export function mapCar(row: DbCar, includePrivate = false) {
   const rawImages = Array.isArray(row.images) ? row.images : [];
-  const images = rawImages.filter((item) => item && typeof item.url === "string")
-    .map((item) => ({ url: item.url, alt: typeof item.alt === "string" ? item.alt : `${row.make} ${row.model}` }));
+  const images = rawImages.flatMap((item) => {
+    if (typeof item === "string" && item.trim()) return [{ url: item, alt: `${row.make} ${row.model}` }];
+    if (item && typeof item.url === "string") return [{ url: item.url, alt: typeof item.alt === "string" ? item.alt : `${row.make} ${row.model}` }];
+    return [];
+  });
   if (!images.length && typeof row.photo_url === "string" && row.photo_url) {
     images.push({ url: row.photo_url, alt: `${row.make} ${row.model}` });
   }
