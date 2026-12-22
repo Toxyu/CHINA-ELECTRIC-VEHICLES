@@ -31,20 +31,6 @@ export default function AccountPage() {
     setError(""); setData(result);
   }
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const payment = params.get("payment");
-    const reference = params.get("reference");
-    if (!payment) return;
-    if (payment === "successful") setActionStatus("Payment confirmed" + (reference ? " · " + reference : "") + ". Your invoice balance has been updated.");
-    else if (payment === "pending") setActionStatus("Payment is being verified. Refresh your account shortly to see the confirmed status.");
-    else setActionStatus("Payment was not completed" + (reference ? " · " + reference : "") + ". Your invoice remains available for another attempt.");
-    params.delete("payment");
-    params.delete("reference");
-    const query = params.toString();
-    window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : ""));
-  }, []);
-
-  useEffect(() => {
     let active = true;
     fetch("/api/account", { cache: "no-store", credentials: "same-origin" })
       .then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Account could not be loaded."); if (active) { setError(""); setData(result); } })
