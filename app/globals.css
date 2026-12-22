@@ -23,3 +23,16 @@ footer{background:#141b16;color:white;padding:55px 6.2% 20px}.footer-main{displa
 @media(max-width:850px){.catalog-grid{grid-template-columns:repeat(2,1fr)}.quote-layout{grid-template-columns:1fr}.invoice-preview{max-width:720px}.trade-promo{padding:50px 7%}}
 @media(max-width:560px){.catalog-nav{padding:0 5%;height:66px}.catalog-hero,.quote-head{padding:55px 7%}.catalog-body{padding:30px 5% 60px}.catalog-grid{grid-template-columns:1fr}.catalog-image{height:235px}.catalog-toolbar>*{width:100%}.result-count{margin-left:0}.quote-layout{padding:25px 4% 35px}.quote-form,.invoice-preview{padding:17px}.quote-fields,.cost-fields{grid-template-columns:1fr}.invoice-top{align-items:flex-start;flex-direction:column}.invoice-title{align-items:flex-start;flex-direction:column;gap:8px}.invoice-sign{flex-direction:column}.us-alert{margin:0 4% 40px}.trade-promo{display:block}.trade-promo .button{margin:15px 0}.promo-secondary{display:inline-block}}
 @media print{body{background:white}.catalog-nav,.quote-head,.quote-form,.us-alert{display:none!important}.quote-page{background:white}.quote-layout{display:block;padding:0}.invoice-preview{border:0;box-shadow:none;padding:0;max-width:none}.invoice-preview .draft-stamp{display:inline-block}@page{size:A4;margin:14mm}}
+
+/* Mobile-first inventory filter layout: keep the catalogue compact and usable. */
+.catalog-filter-number{min-width:0;width:100%;max-width:190px;background:#fff;border:1px solid #e0e5dc;padding:13px;font-size:11px;color:#303a2e}
+.catalog-toolbar select{min-width:130px;max-width:190px}
+@media(max-width:700px){
+  .catalog-body{padding-left:5%;padding-right:5%}
+  .catalog-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+  .catalog-toolbar .search-field{grid-column:1/-1;min-width:0;width:100%}
+  .catalog-toolbar select,.catalog-filter-number{width:100%;max-width:none;min-width:0}
+  .catalog-toolbar .button{grid-column:1/-1;width:100%;justify-content:center}
+  .catalog-toolbar .result-count{grid-column:1/-1;margin:0;text-align:left}
+  .catalog-grid{grid-template-columns:1fr}
+}
