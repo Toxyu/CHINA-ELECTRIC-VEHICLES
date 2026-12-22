@@ -6,7 +6,8 @@ import { AuthForm } from "@/components/auth-form";
 
 function ResetPasswordForm() {
   const token = useSearchParams().get("token") || "";
-  return <AuthForm mode="reset" token={token}/>;
+  const returnTo = useSearchParams().get("returnTo") === "admin" ? "admin" : "customer";
+  return <AuthForm mode="reset" token={token} returnTo={returnTo}/>;
 }
 
 export default function ResetPasswordPage() {
