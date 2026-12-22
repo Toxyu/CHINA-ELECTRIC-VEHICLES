@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
-const schema = z.object({ email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()) });
+const schema = z.object({ email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()), returnTo: z.enum(["customer", "admin"]).optional().default("customer") });
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   try {
     const supabase = await createClient();
     const appUrl = process.env.APP_URL || new URL(request.url).origin;
-    const redirectTo = new URL("/auth/callback?next=/reset-password", appUrl).toString();
+    const redirectTo = new URL(`/auth/callback?next=${encodeURIComponent(parsed.data.returnTo === "admin" ? "/reset-password?returnTo=admin" : "/reset-password")}`, appUrl).toString();
     const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo });
     if (error) console.error("Password reset email request failed:", error.message);
     // Do not disclose whether an account exists.
