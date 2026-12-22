@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 type AuthMode = "login" | "register" | "forgot" | "reset" | "verify" | "admin";
 
-export function AuthForm({ mode, token = "" }: { mode: AuthMode; token?: string }) {
+export function AuthForm({ mode, token = "", returnTo = "customer" }: { mode: AuthMode; token?: string; returnTo?: "customer" | "admin" }) {
   const router = useRouter();
   const [values, setValues] = useState({ name: "", email: "", password: "", phone: "" });
   const [message, setMessage] = useState("");
@@ -25,7 +25,7 @@ export function AuthForm({ mode, token = "" }: { mode: AuthMode; token?: string 
 
     const payload = mode === "register"
       ? { name: values.name, email: values.email, password: values.password, phone: values.phone }
-      : mode === "forgot" ? { email: values.email }
+      : mode === "forgot" ? { email: values.email, returnTo }
         : mode === "verify" ? { token }
           : mode === "reset" ? { password: values.password }
             : { email: values.email, password: values.password };
@@ -44,7 +44,7 @@ export function AuthForm({ mode, token = "" }: { mode: AuthMode; token?: string 
       if (mode === "login") router.replace("/account");
       if (mode === "admin") router.replace("/admin");
       if (mode === "reset") {
-        window.setTimeout(() => router.replace("/login"), 900);
+        window.setTimeout(() => router.replace(returnTo === "admin" ? "/admin/login?password=updated" : "/login?password=updated"), 900);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Request could not be completed. Please try again.");
@@ -72,7 +72,7 @@ export function AuthForm({ mode, token = "" }: { mode: AuthMode; token?: string 
       </form>
       {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
       <div className="auth-links">
-        {mode === "login" && <><Link href="/register">Create account</Link><Link href="/forgot-password">Forgot password?</Link><Link href="/admin/login">Staff sign in</Link></>}
+        {mode === "login" && <><Link href="/register">Create account</Link><Link href="/forgot-password">Forgot password?</Link><Link href="/admin/login">Staff sign in</Link></>}{mode === "admin" && <div className="auth-links"><Link href="/forgot-password?returnTo=admin">Forgot your administrator password?</Link></div>}
         {mode === "register" && <Link href="/login">Already have an account? Sign in</Link>}
         {(mode === "forgot" || mode === "reset" || mode === "verify") && <Link href="/login">Return to sign in</Link>}
       </div>
