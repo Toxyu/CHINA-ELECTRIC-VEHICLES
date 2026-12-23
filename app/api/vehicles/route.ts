@@ -10,12 +10,18 @@ export async function GET(request: NextRequest) {
   const make = (params.get("make") || "").trim().slice(0, 80);
   const bodyType = (params.get("bodyType") || "").trim().slice(0, 60);
   const condition = params.get("condition");
-  const minPrice = Number(params.get("minPrice"));
-  const maxPrice = Number(params.get("maxPrice"));
-  const minYear = Number(params.get("minYear"));
-  const maxYear = Number(params.get("maxYear"));
-  const minRange = Number(params.get("minRange"));
-  const maxRange = Number(params.get("maxRange"));
+  const optionalNumber = (key: string) => {
+    const raw = params.get(key);
+    if (raw === null || raw.trim() === "") return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  };
+  const minPrice = optionalNumber("minPrice");
+  const maxPrice = optionalNumber("maxPrice");
+  const minYear = optionalNumber("minYear");
+  const maxYear = optionalNumber("maxYear");
+  const minRange = optionalNumber("minRange");
+  const maxRange = optionalNumber("maxRange");
   const page = Math.max(1, Math.min(1000, Number(params.get("page")) || 1));
   const limit = Math.max(1, Math.min(48, Number(params.get("limit")) || 12));
 
@@ -29,12 +35,12 @@ export async function GET(request: NextRequest) {
     if (make) builder = builder.ilike("make", make);
     if (bodyType) builder = builder.ilike("body_type", bodyType);
     if (condition === "NEW" || condition === "USED") builder = builder.eq("condition", condition);
-    if (Number.isFinite(minPrice) && minPrice >= 0) builder = builder.gte("export_price", minPrice);
-    if (Number.isFinite(maxPrice) && maxPrice > 0) builder = builder.lte("export_price", maxPrice);
-    if (Number.isFinite(minYear) && minYear >= 1990) builder = builder.gte("year", minYear);
-    if (Number.isFinite(maxYear) && maxYear >= 1990) builder = builder.lte("year", maxYear);
-    if (Number.isFinite(minRange) && minRange >= 0) builder = builder.gte("range_km", minRange);
-    if (Number.isFinite(maxRange) && maxRange > 0) builder = builder.lte("range_km", maxRange);
+    if (minPrice !== null && minPrice >= 0) builder = builder.gte("export_price", minPrice);
+    if (maxPrice !== null && maxPrice > 0) builder = builder.lte("export_price", maxPrice);
+    if (minYear !== null && minYear >= 1990) builder = builder.gte("year", minYear);
+    if (maxYear !== null && maxYear >= 1990) builder = builder.lte("year", maxYear);
+    if (minRange !== null && minRange >= 0) builder = builder.gte("range_km", minRange);
+    if (maxRange !== null && maxRange > 0) builder = builder.lte("range_km", maxRange);
     if (q) builder = builder.or(`make.ilike.%${q}%,model.ilike.%${q}%,stock_reference.ilike.%${q}%`);
 
     const sort = params.get("sort");

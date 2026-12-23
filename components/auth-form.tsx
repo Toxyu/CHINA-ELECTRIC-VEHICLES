@@ -48,6 +48,7 @@ export function AuthForm({ mode, token = "", returnTo = "customer" }: { mode: Au
       if (!response.ok) throw new Error(data.error || "Request could not be completed. Please try again.");
       setMessage(data.message || "Request completed.");
       if (mode === "login") router.replace("/account");
+      if (mode === "register" && !data.requiresEmailConfirmation) router.replace("/account");
       if (mode === "admin") router.replace("/admin");
       if (mode === "reset") {
         window.setTimeout(() => router.replace(returnTo === "admin" ? "/admin/login?password=updated" : "/login?password=updated"), 900);

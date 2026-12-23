@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { parseEnquiryMessage } from "@/lib/enquiry-message.mjs";
 
 const roles = ["ADMIN", "SUPER_ADMIN", "STAFF", "SALES_MANAGER"];
 
@@ -11,16 +12,20 @@ export async function GET() {
   if (!hasRole(user.role, roles)) return NextResponse.json({ error: "Enquiry access required." }, { status: 403 });
   try {
     const { data, error } = await getSupabaseAdmin().from("enquiries")
-      .select("id,name,email,country,city_or_port,vehicle,vehicle_id,quantity,budget,notes,status,created_at")
-      .order("created_at", { ascending: false });
+      .select("id,name,email,phone,message,car_id,customer_id,status,created_at")
+      .order("created_at", { ascending: false }).limit(500);
     if (error) throw error;
     return NextResponse.json({
-      enquiries: (data ?? []).map((item) => ({
-        id: item.id, name: item.name, email: item.email, country: item.country,
-        cityOrPort: item.city_or_port ?? "", vehicleBrief: item.vehicle,
-        vehicleId: item.vehicle_id, quantity: item.quantity, budget: item.budget,
-        notes: item.notes, status: item.status, createdAt: item.created_at,
-      })),
+      enquiries: (data ?? []).map((item) => {
+        const details = parseEnquiryMessage(item.message);
+        return {
+          id: item.id, name: item.name, email: item.email, phone: item.phone ?? "",
+          country: details.country, cityOrPort: details.cityOrPort,
+          vehicleBrief: details.vehicleBrief, vehicleId: item.car_id,
+          quantity: details.quantity, budget: details.budget, notes: details.notes,
+          customerId: item.customer_id, status: item.status ?? "NEW", createdAt: item.created_at,
+        };
+      }),
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Admin enquiries query failed:", error);
@@ -38,7 +43,7 @@ export async function PATCH(request: Request) {
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
   const parsed = z.object({
     id: z.string().uuid(),
-    status: z.enum(["RECEIVED", "SOURCING", "QUOTED", "CLOSED"]),
+    status: z.enum(["NEW", "RECEIVED", "SOURCING", "QUOTED", "CLOSED"]),
   }).safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Choose a valid enquiry status." }, { status: 400 });
   try {

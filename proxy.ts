@@ -14,6 +14,11 @@ export async function proxy(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        // @supabase/ssr 0.7 exposes the one-argument cookie adapter.
+        // Mark refreshed-session responses private so they are never shared-cached.
+        response.headers.set("Cache-Control", "private, no-store, max-age=0");
+        response.headers.set("Pragma", "no-cache");
+        response.headers.set("Expires", "0");
       },
     },
   });
