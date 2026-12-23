@@ -13,7 +13,9 @@ export function AuthForm({ mode, token = "", returnTo = "customer" }: { mode: Au
   const [busy, setBusy] = useState(false);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
 
-  useEffect(() => {\n    if (mode === "admin" && new URLSearchParams(window.location.search).get("password") === "updated") setPasswordUpdated(true);\n  }, [mode]);
+  useEffect(() => {
+    if (mode === "admin" && new URLSearchParams(window.location.search).get("password") === "updated") setPasswordUpdated(true);
+  }, [mode]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
