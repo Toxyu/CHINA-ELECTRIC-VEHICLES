@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -10,7 +10,7 @@ export function AuthForm({ mode, token = "", returnTo = "customer" }: { mode: Au
   const router = useRouter();
   const [values, setValues] = useState({ name: "", email: "", password: "", phone: "" });
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [passwordUpdated, setPasswordUpdated] = useState(false);\n\n  useEffect(() => {\n    if (mode === "admin" && new URLSearchParams(window.location.search).get("password") === "updated") setPasswordUpdated(true);\n  }, [mode]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -70,7 +70,7 @@ export function AuthForm({ mode, token = "", returnTo = "customer" }: { mode: Au
         {mode === "verify" && <p>Use the secure verification link sent to your email address.</p>}
         <button className="button button-dark form-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "verify" ? "Verify email address" : title}</button>
       </form>
-      {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
+      {passwordUpdated && <p className="auth-message" role="status" aria-live="polite">Password updated successfully. Sign in with your new password.</p>}{message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
       <div className="auth-links">
         {mode === "login" && <><Link href="/register">Create account</Link><Link href="/forgot-password">Forgot password?</Link><Link href="/admin/login">Staff sign in</Link></>}{mode === "admin" && <div className="auth-links"><Link href="/forgot-password?returnTo=admin">Forgot your administrator password?</Link></div>}
         {mode === "register" && <Link href="/login">Already have an account? Sign in</Link>}
